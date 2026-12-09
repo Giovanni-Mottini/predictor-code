@@ -43,7 +43,8 @@ def main(argv=None) -> int:
         command.add_argument("--max-selected-rows", type=int, default=2_000_000)
         command.add_argument("--hrv-entropy-beats", type=int, default=1000, help="Contiguous beats per entropy epoch (1000–10000)")
         command.add_argument("--hrv-clock-tolerance-ms", type=float, default=50, help="Max |UTC step - following BBI| for consecutive beats; no timestamp correction")
-        command.add_argument("--hrv-method", choices=("notebook", "segments"), default="notebook", help="notebook: first-wave block method; segments: gap-free epochs")
+        command.add_argument("--hrv-method", choices=("notebook", "segments", "repaired_5min"), default="notebook",
+                             help="notebook: first-wave block method; segments: gap-free epochs; repaired_5min: screened 5-min raw-BBI (Hann-LS LF/HF & LFnu, pair-only RMSSD)")
         command.add_argument("--bbi-screens", action="store_true", help="Use only beats in 230-1550 ms, in worn intervals, with MET<3")
         command.add_argument("--exclude-second-stream", action="store_true", help="Drop beats, stress and minute HR in 5-min bins holding more beat time than clock time")
         command.add_argument("--bbi-local-median-pct", type=float, help="Drop beats deviating more than this percent from the 31-beat median (e.g. 20)")

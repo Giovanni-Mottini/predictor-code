@@ -60,7 +60,7 @@ def method_document(config):
             "pyarrow": pa.__version__,
             "scipy": scipy.__version__,
         },
-        "implementation_sha256": implementation_hashes(('garmin_code/garmin.py', 'garmin_code/garmin_hrv.py', 'garmin_code/garmin_hrv_notebook.py', 'garmin_code/garmin_reader.py', 'garmin_code/garmin_workflow.py', 'garmin_code/garmin_matrices.py', 'garmin_code/__main__.py', 'shared_code/reader.py', 'shared_code/artifacts.py', 'shared_code/io.py', 'shared_code/provenance.py', 'shared_code/progress.py')),
+        "implementation_sha256": implementation_hashes(('garmin_code/garmin.py', 'garmin_code/garmin_hrv.py', 'garmin_code/garmin_hrv_notebook.py', 'garmin_code/garmin_hrv_repaired.py', 'garmin_code/garmin_reader.py', 'garmin_code/garmin_workflow.py', 'garmin_code/garmin_matrices.py', 'garmin_code/__main__.py', 'shared_code/reader.py', 'shared_code/artifacts.py', 'shared_code/io.py', 'shared_code/provenance.py', 'shared_code/progress.py')),
     }
 
 

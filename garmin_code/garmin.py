@@ -19,6 +19,7 @@ from shared_code.progress import ProgressReporter
 from .garmin_reader import check_snapshot, open_export
 from .garmin_hrv import ADVANCED_HRV, EPOCH_COLUMNS, advanced_block, continuity_mask, method as hrv_method
 from .garmin_hrv_notebook import block as notebook_block, method as notebook_method
+from .garmin_hrv_repaired import method as repaired_method, repaired_block
 
 METHOD_ID = "garmin-local-windows-explicit-bbi-v5"  # v5: calories above the rate limit are excluded (25 Nov 2026)
 STREAM_FILES = {
@@ -93,8 +94,8 @@ class GarminConfig:
     bbi_local_median_pct: float | None = None
 
     def __post_init__(self):
-        if self.hrv_method not in {"notebook", "segments"}:
-            raise DataContractError("invalid_config", "HRV method must be notebook or segments")
+        if self.hrv_method not in {"notebook", "segments", "repaired_5min"}:
+            raise DataContractError("invalid_config", "HRV method must be notebook, segments or repaired_5min")
         # Each window belongs to exactly one six-hour block and one local day.
         if (
             not isinstance(self.window_minutes, int)
@@ -173,6 +174,8 @@ class GarminConfig:
             "deferred_hrv_fields": list(DEFERRED_HRV),
             "normalization": "within participant and selected period; finite non-review features only; constant observed features -> 0; missing stays missing; descriptive, not a train/test fit",
         }
+        if self.hrv_method == "repaired_5min":
+            value["repaired_hrv"] = repaired_method()
         value["method_sha256"] = hashlib.sha256(
             json.dumps(value, sort_keys=True).encode()
         ).hexdigest()
@@ -864,6 +867,10 @@ def build_windows(run: GarminSubject, *, progress: ProgressReporter | None = Non
                         "hrv_clock_mismatch_pairs": 0, "hrv_segments": 1 if len(bbi) else 0,
                         "hrv_longest_segment_s": float(gaps.sum()) if len(gaps) else np.nan})
             evidence = []
+        elif run.config.hrv_method == "repaired_5min":
+            repaired, evidence = repaired_block(selected, bbi, run.config)
+            epochs.extend({"hrv_block_start": start, **row} for row in evidence)
+            hrv.append({"hrv_block_start": start, **repaired})
         else:
             adjacent = (
                 (np.diff(selected["source_row"].to_numpy(dtype=int)) == 1)
